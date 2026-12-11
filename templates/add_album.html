@@ -3,15 +3,23 @@
 {% block content %}
 <h2>Add Album</h2>
 <form method="post">
-    <label>Album Title:</label><input type="text" name="albumtitle"><br>
+    <label>Album Title:</label><input type="text" name="albumtitle" required><br>
     <label>Release Year:</label><input type="number" name="releaseyear"><br>
 
-    <label>Band:</label>
-    <select name="bandid">
+    {# Albums can be collaborations, so allow more than one band to be selected #}
+    <fieldset>
+        <legend>Band(s) on this album:</legend>
+        <small class="text-muted">Select every band that collaborated on the album.</small><br>
         {% for band in bands %}
-        <option value="{{ band.BandID }}">{{ band.BandName }}</option>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="bandids" value="{{ band.BandID }}"
+                id="band-{{ band.BandID }}">
+            <label class="form-check-label" for="band-{{ band.BandID }}">{{ band.BandName }}</label>
+        </div>
+        {% else %}
+        <p><em>No bands yet. <a href="{{ url_for('add_band') }}">Add a band</a> first.</em></p>
         {% endfor %}
-    </select><br>
+    </fieldset>
 
     <button type="submit">Save</button>
 </form>

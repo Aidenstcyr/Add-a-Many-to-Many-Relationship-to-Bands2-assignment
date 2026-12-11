@@ -22,6 +22,16 @@ Some other features you may want to add:
 - Display pages for members that highlights the albums released during their tenure with various bands
 - Searchability for the display pages or for the site as a whole
 
+## Band-Album Many-to-Many (this branch)
+
+Albums can now be collaborations between multiple bands:
+
+- `model.py`: `BandID` was removed from `Albums`, and a new `band_albums` association table links bands and albums (`Bands.albums` / `Albums.bands`).
+- **Add an Album** form: pick one or more bands with checkboxes.
+- **Add a Band to an Album** form (`/albums/collaborators/add`): add a collaborating band to an existing album.
+- Band display pages list the collaborating bands for each album, with links to them.
+- The database now defaults to `bands2-albums.db`, so the old `bands2-mm.db` data stays available for the original branch. It's created automatically the first time you run the app.
+
 ## Running
 
 - Set up a Python virtual environment

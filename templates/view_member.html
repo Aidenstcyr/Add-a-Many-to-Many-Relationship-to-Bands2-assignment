@@ -27,7 +27,7 @@
                     <h4>Albums</h4>
                     <ul>
                         {% for album in m.band.albums %}
-                        {% if album.ReleaseYear >= m.StartYear and album.ReleaseYear <= m.EndYear %}
+                        {% if album.ReleaseYear and (not m.StartYear or album.ReleaseYear >= m.StartYear) and (not m.EndYear or album.ReleaseYear <= m.EndYear) %}
                         <li>
                             {{album.AlbumTitle}}
                             ({{ album.ReleaseYear }})

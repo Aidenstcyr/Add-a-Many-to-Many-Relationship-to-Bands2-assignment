@@ -6,6 +6,18 @@ db = SQLAlchemy()
 admin = Admin()
 
 
+# Association table for the many-to-many relationship between Bands and Albums.
+# Each row says "this band contributed to this album". An album with more than
+# one row here is a collaboration between multiple bands.
+band_albums = db.Table(
+    'band_albums',
+    db.Column('BandID', db.Integer, db.ForeignKey(
+        'bands.BandID'), primary_key=True),
+    db.Column('AlbumID', db.Integer, db.ForeignKey(
+        'albums.AlbumID'), primary_key=True)
+)
+
+
 class Bands(db.Model):
     BandID = db.Column(db.Integer, primary_key=True)
     BandName = db.Column(db.String(80), nullable=False)
@@ -14,7 +26,10 @@ class Bands(db.Model):
     # Removed members relationship in favor of memberships
     # members = db.relationship('Members', backref='band', lazy=True)
     memberships = db.relationship('Memberships', backref='band', lazy=True)
-    albums = db.relationship('Albums', backref='band', lazy=True)
+    # Albums is now many-to-many through the band_albums table.
+    # The 'bands' backref gives each album a list of all contributing bands.
+    albums = db.relationship('Albums', secondary=band_albums,
+                             backref=db.backref('bands', lazy=True), lazy=True)
 
 
 class Members(db.Model):
@@ -41,7 +56,8 @@ class Memberships(db.Model):
 
 class Albums(db.Model):
     AlbumID = db.Column(db.Integer, primary_key=True)
-    BandID = db.Column(db.Integer, db.ForeignKey(
-        'bands.BandID'), nullable=False)
+    # Removed BandID in favor of the band_albums association table
+    # BandID = db.Column(db.Integer, db.ForeignKey(
+    #     'bands.BandID'), nullable=False)
     AlbumTitle = db.Column(db.String(80), nullable=False)
     ReleaseYear = db.Column(db.Integer)

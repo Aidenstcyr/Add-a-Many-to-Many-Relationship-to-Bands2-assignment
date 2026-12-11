@@ -315,14 +315,25 @@ def add_album():
     if request.method == 'POST':
         try:
             album_title = request.form['albumtitle']
-            release_year = request.form['releaseyear']
-            band_id = request.form['bandid']
+            release_year = request.form.get('releaseyear') or None
+            # Multiple bands can be selected, since albums can be collaborations
+            band_ids = request.form.getlist('bandids')
+
+            if not band_ids:
+                flash('Please select at least one band for the album', 'danger')
+                return render_template('add_album.html', bands=bands)
+
+            # Look up every selected band, then link them all to the new album
+            # (SQLAlchemy creates the matching rows in band_albums for us)
+            selected_bands = [Bands.query.get_or_404(band_id)
+                              for band_id in band_ids]
 
             new_album = Albums(
                 AlbumTitle=album_title,
                 ReleaseYear=release_year,
-                BandID=band_id
+                bands=selected_bands
             )
+
             db.session.add(new_album)
             db.session.commit()
             flash(f'Added album: {album_title}', 'success')
@@ -331,6 +342,47 @@ def add_album():
             db.session.rollback()
             flash('Error adding album', 'danger')
     return render_template('add_album.html', bands=bands)
+
+
+@app.route('/albums/collaborators/add', methods=['GET', 'POST'])
+def add_album_band():
+    """Add another band to an existing album (a new Band-Album relationship)."""
+    bands = Bands.query.all()
+    albums = Albums.query.all()
+    if request.method == 'POST':
+        try:
+            album = Albums.query.get_or_404(request.form.get('albumid'))
+            band = Bands.query.get_or_404(request.form.get('bandid'))
+
+            if band in album.bands:
+                flash(
+                    f'{band.BandName} is already credited on {album.AlbumTitle}', 'warning')
+            else:
+                album.bands.append(band)
+                db.session.commit()
+                flash(
+                    f'Added {band.BandName} as a band on {album.AlbumTitle}', 'success')
+            return redirect(url_for('view_by_band'))
+        except Exception as e:
+            db.session.rollback()
+            flash('Error adding band to album', 'danger')
+    return render_template('add_album_band.html', bands=bands, albums=albums)
+
+
+@app.route('/albums/<int:album_id>/bands/<int:band_id>/remove')
+def remove_album_band(album_id, band_id):
+    """Remove a band from an album without deleting the album itself."""
+    album = Albums.query.get_or_404(album_id)
+    band = Bands.query.get_or_404(band_id)
+    try:
+        if band in album.bands:
+            album.bands.remove(band)
+            db.session.commit()
+        flash(f'Removed {band.BandName} from {album.AlbumTitle}', 'info')
+    except Exception as e:
+        db.session.rollback()
+        flash('Error removing band from album', 'danger')
+    return redirect(request.referrer or url_for('view_by_band'))
 
 
 # ==========================

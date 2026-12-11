@@ -1,0 +1,17 @@
+{# Renders one album for a given band, listing the OTHER bands that collaborated on it #}
+{% macro album_item(album, band) %}
+<li>
+    {{ album.AlbumTitle }}{% if album.ReleaseYear %} ({{ album.ReleaseYear }}){% endif %}
+    {% set collaborators = album.bands | reject('equalto', band) | list %}
+    {% if collaborators %}
+    <br /><small><strong>Collaborators:</strong>
+        {% for other in collaborators %}
+        <a href="{{ url_for('view_band', id=other.BandID) }}">{{ other.BandName }}</a>{% if not loop.last %}, {% endif %}
+        {% endfor %}
+    </small>
+    {% else %}
+    <br /><small class="text-muted">No collaborators</small>
+    {% endif %}
+    <small>(<a class="link-danger" href="{{ url_for('remove_album_band', album_id=album.AlbumID, band_id=band.BandID) }}">remove {{ band.BandName }} from album</a>)</small>
+</li>
+{% endmacro %}

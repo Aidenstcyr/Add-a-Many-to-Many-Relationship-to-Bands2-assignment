@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "components/albums.html" import album_item %}
 {% block title %} {{super()}} - {{band.BandName}} {% endblock %}
 {% block content %}
 <section>
@@ -25,7 +26,7 @@
             <h2>Albums</h2>
             <ul>
                 {% for album in band.albums %}
-                <li>{{ album.AlbumTitle }} ({{ album.ReleaseYear }})</li>
+                {{ album_item(album, band) }}
                 {% else %}
                 <li>No albums yet!</li>
                 {% endfor %}
